@@ -1,4 +1,6 @@
-Language: [繁體中文](README.zh-TW.md) | **English**
+<p align="right">
+  <strong>English</strong> | <a href="./README.zh-TW.md">繁體中文</a>
+</p>
 
 # vibe-coding-risk-check
 
