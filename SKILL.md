@@ -1,11 +1,11 @@
 ---
 name: vibe-coding-risk-check
-description: 檢查 vibe coding / AI-assisted coding 專案在公開上線、beta、收費或上架前的第三方服務限制風險。當使用者提供 README、package.json、env.example、工具清單、產品描述，或提到 Clerk、Supabase、Firebase、Vercel、Resend、Stripe、RevenueCat、Expo、EAS、App Store、Google Play、pricing、quota、usage、launch checklist、服務風險、自我檢查時，務必使用此 skill。此 skill 只產出報告與待辦，不修改使用者專案。
+description: 檢查 vibe coding / AI-assisted coding 專案在公開上線、beta、收費或上架前的第三方服務限制與帳單風險。當使用者提供 README、package.json、env.example、工具清單、產品描述，或提到 Clerk、Supabase、Firebase、Vercel、Resend、Twilio、Stripe、RevenueCat、Expo、EAS、App Store、Google Play、OpenAI、Anthropic、pricing、quota、usage、rate limit、connection pool、bandwidth、token 成本、launch checklist、服務風險、自我檢查時，務必使用此 skill。此 skill 只產出報告與待辦，不修改使用者專案。
 ---
 
 # Vibe Coding Risk Check
 
-這個 skill 用來幫使用者檢查 vibe coding 專案的第三方服務、免費額度、限制規範、成本與上線風險。使用者通常不是要你修程式，而是要知道「AI 幫我做出的產品能不能公開使用」。
+這個 skill 用來幫使用者檢查 vibe coding 專案的第三方服務、免費額度、限制規範、成本與上線風險。使用者通常不是要你修程式，而是要知道「AI 幫我做出的產品能不能公開使用、會不會爆帳單」。
 
 ## 工作原則
 
@@ -38,151 +38,27 @@ description: 檢查 vibe coding / AI-assisted coding 專案在公開上線、bet
 
 如果使用者只提供部分資訊，不要中斷；先產出「基於目前資訊」的報告，並列出缺口。
 
-## 服務偵測規則
+## 工作流程
 
-從文字、依賴與環境變數中找這些類別：
+1. **偵測服務**：依 `references/services.md` 的偵測規則，從輸入找出用了哪些服務，並列出「疑似缺口」。
+2. **查核限制**：對每個服務，用 `references/services.md` 的官方來源查 pricing / limits。查不到就標「需人工確認」，並在報告頂端加上未查核聲明。
+3. **估成本**：特別處理 AI API token 成本（見 `references/services.md` 的成本估算段），輸出 100 / 500 / 1000 使用者區間。
+4. **列 checklist**：從 `references/checklists.md` 挑出跟這個專案相關的五階段項目。
+5. **產報告**：用 `references/report-template.md` 的固定結構輸出。
 
-| 類別 | 常見訊號 |
-|---|---|
-| Auth | Clerk、Supabase Auth、Firebase Auth、Auth0、Kinde、Better Auth、NEXT_PUBLIC_CLERK、AUTH_SECRET |
-| Database | Supabase、Firebase、Neon、PlanetScale、Prisma、Postgres、MongoDB、DATABASE_URL |
-| Hosting | Vercel、Netlify、Cloudflare、Railway、Render、Fly.io |
-| Storage | Supabase Storage、Firebase Storage、S3、Cloudinary、R2、UploadThing |
-| Email | Resend、SendGrid、Postmark、Mailgun、SES、SMTP |
-| Payment | Stripe、RevenueCat、Apple IAP、Google Play Billing、Paddle、Lemon Squeezy |
-| Analytics | Sentry、PostHog、Firebase Analytics、Crashlytics、Vercel Analytics |
-| Mobile | Expo、EAS、React Native、App Store Connect、Google Play Console |
-| AI API | OpenAI、Anthropic、Gemini、Vercel AI SDK、LangChain、LangGraph |
+## 參考檔案
 
-## 官方查核來源
-
-優先使用官方 pricing / limits / docs / changelog。常見入口：
-
-- Clerk：https://clerk.com/pricing
-- Supabase：https://supabase.com/docs/pricing
-- Firebase：https://firebase.google.com/pricing
-- Vercel：https://vercel.com/docs/limits
-- Expo EAS：https://docs.expo.dev/billing/plans/
-- GitHub Codespaces：https://docs.github.com/en/billing/concepts/product-billing/github-codespaces
-- Resend：https://resend.com/docs/knowledge-base/account-quotas-and-limits
-- Apple Developer Program：https://developer.apple.com/programs/
-- Google Play Console：https://support.google.com/googleplay/android-developer/answer/6112435
-- Stripe：https://stripe.com/pricing
-- RevenueCat：https://www.revenuecat.com/pricing/
-- Sentry：https://sentry.io/pricing/
-- PostHog：https://posthog.com/pricing
-
-如果不能即時查網路，明確寫：「以下為基於使用者提供資料與一般風險模型的初步檢查，價格與限制需依官方頁重新查核。」
-
-## 報告格式
-
-ALWAYS 使用以下結構：
-
-```markdown
-# Vibe Coding 服務風險檢查報告
-
-## 1. 摘要
-
-- 專案狀態：
-- 主要風險：
-- 最先可能爆的限制：
-- 是否適合 public launch：
-
-## 2. 偵測到的服務
-
-| 類別 | 服務 | 偵測依據 | 用途 | 查核狀態 |
-|---|---|---|---|---|
-
-## 3. 風險矩陣
-
-| 風險等級 | 類別 | 問題 | 為什麼重要 | 建議動作 |
-|---|---|---|---|---|
-
-## 4. 官方資訊查核
-
-查核日期：YYYY-MM-DD
-
-| 服務 | 官方 URL | 目前可引用的限制摘要 | 需人工確認 |
-|---|---|---|---|
-
-## 5. 100 / 500 / 1000 使用者估算
-
-| 規模 | 可能先爆的限制 | 建議 |
-|---|---|---|
-| 100 使用者 | | |
-| 500 使用者 | | |
-| 1000 使用者 | | |
-
-## 6. 上線前 Checklist
-
-### Prototype
-- [ ] ...
-
-### Alpha
-- [ ] ...
-
-### Beta
-- [ ] ...
-
-### Public Launch
-- [ ] ...
-
-### Monetization
-- [ ] ...
-
-## 7. 缺口與下一步
-
-- ...
-```
-
-## 風險等級
-
-- 高：可能導致使用者無法註冊、資料外洩、付款錯誤、服務停用、帳單失控、上架被拒。
-- 中：可能導致體驗不穩、debug 困難、成本不明、客服壓力增加。
-- 低：目前不阻擋上線，但應建立紀錄、監控或後續優化。
-
-## 五階段 Checklist 預設項目
-
-### Prototype
-
-- 記錄 AI 幫忙接上的第三方服務。
-- 每個服務補上 pricing / limits URL。
-- 不用大量假信箱測發信。
-- 不把測試 key 當正式 key。
-
-### Alpha
-
-- 用 5 到 10 個陌生帳號測註冊、登入、登出、忘記密碼。
-- 檢查 production domain、callback URL、redirect URL。
-- 檢查 secret 沒有放在前端或 public repo。
-- 確認資料權限不是全公開。
-
-### Beta
-
-- 預估 100、500、1000 使用者時的成本。
-- 測接近 quota 上限時的行為。
-- 建立 usage dashboard 截圖或紀錄。
-- 加上 error monitoring 與客服回報入口。
-
-### Public Launch
-
-- 設定 billing alert 或 usage alert。
-- 確認資料備份與匯出方式。
-- 補 privacy policy、terms、support email。
-- 若是 mobile app，補 App Store / Google Play 資料收集、權限、帳號刪除與商店素材。
-
-### Monetization
-
-- 付款流程有 webhook 驗證。
-- premium 權限由 server-side 或可信來源判斷。
-- 測付款失敗、訂閱取消、refund、trial 到期。
-- 查 Apple / Google / Stripe / RevenueCat 的規則邊界。
+- `references/services.md`：服務偵測規則、官方查核來源、AI API 成本估算。
+- `references/report-template.md`：報告格式模板與風險等級定義。
+- `references/checklists.md`：五階段 checklist 預設項目。
+- `examples/sample-report.md`：一份填好的範例報告，可當輸出風格參考。
 
 ## 常見輸出語氣
 
 好：
 
 - 「目前最先可能爆的是 Email quota，因為註冊驗證信、忘記密碼信與通知信會共用額度。」
+- 「serverless 直連 Postgres 沒走 pooler，100 個併發使用者就可能連線耗盡。」
 - 「這個數字需依官方 pricing page 重新查核，不能直接寫進對外文章。」
 - 「這不是阻止你 launch，而是建議先完成 public launch 前的最低安全檢查。」
 
@@ -197,6 +73,6 @@ ALWAYS 使用以下結構：
 
 用這三種情境測 skill：
 
-1. Next.js + Clerk + Supabase + Vercel 專案，應抓出 auth、DB、hosting、email 或缺 email 風險。
+1. Next.js + Clerk + Supabase + Vercel 專案，應抓出 auth、DB、hosting、serverless 連線、email 或缺 email 風險。
 2. Expo + Firebase + RevenueCat 專案，應抓出上架、IAP、build、推播、資料安全風險。
 3. 只有工具清單，沒有 repo，仍要輸出人工自檢報告與缺口。
